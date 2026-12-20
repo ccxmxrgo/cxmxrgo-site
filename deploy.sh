@@ -4,6 +4,7 @@
 set -e
 KEY="$HOME/.ssh/pgc_vps_ed25519"
 HOST="root@167.233.41.193"
-scp -q -i "$KEY" index.html style.css favicon.svg "$HOST:/var/www/cxmxrgo/"
+# Only these files go up. The page goes last, so it never asks for a file that is not there yet.
+scp -q -r -i "$KEY" fonts style.css favicon.svg about index.html "$HOST:/var/www/cxmxrgo/"
 ssh -i "$KEY" "$HOST" 'chmod -R a+rX /var/www/cxmxrgo'
 echo "Deployed to https://cxmxrgo.com"
