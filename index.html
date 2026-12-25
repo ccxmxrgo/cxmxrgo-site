@@ -15,55 +15,128 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="White lowercase headline on black: i made these.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#0a0a0a">
+  <meta name="theme-color" content="#010102">
   <link rel="canonical" href="https://cxmxrgo.com/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/cascadia-mono.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"cxmxrgo","url":"https://cxmxrgo.com/"}</script>
+  <style>
+  @font-face { font-family: "Cascadia Mono"; src: url(/fonts/cascadia-mono.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body, h1, h2, h3, p, ul { margin: 0; }
+  ul { padding: 0; list-style: none; }
+  :root {
+    --canvas: #010102; --s1: #0f1011; --s2: #141516; --s3: #191a1b; --s4: #1f2022;
+    --hair: #23252a; --hair2: #34343a; --ink: #f7f8f8; --ink2: #d0d6e0; --sub: #8a8f98; --dim: #62666d;
+    --lav: #5e6ad2; --lav-h: #828fff; --ok: #27a644;
+    --sans: "SF Pro Display", -apple-system, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    --mono: "Cascadia Mono", ui-monospace, Menlo, monospace;
+    --w: min(1200px, 100% - 48px);
+  }
+  body { background: var(--canvas); color: var(--ink); font: 400 16px/1.5 var(--sans); }
+  a { color: inherit; text-decoration: none; }
+  :focus-visible { outline: 2px solid var(--lav); outline-offset: 2px; border-radius: 6px; }
+  .wrap { width: var(--w); margin-inline: auto; }
+  .skip { position: absolute; left: 12px; top: -48px; z-index: 9; padding: 8px 12px; border-radius: 8px; background: var(--lav); color: #fff; }
+  .skip:focus { top: 12px; }
+  nav { position: sticky; top: 0; z-index: 3; background: rgb(1 1 2 / .8); backdrop-filter: blur(12px); border-bottom: 1px solid var(--hair); }
+  nav .wrap { display: flex; align-items: center; gap: 24px; height: 64px; font-size: 14px; }
+  .logo { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: var(--ink); color: var(--canvas); font: 700 16px/1 var(--sans); margin-right: auto; }
+  nav a:not(.logo):not(.btn) { color: var(--sub); } nav a:not(.logo):not(.btn):hover { color: var(--ink); }
+  .btn { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 8px; font: 500 14px/1 var(--sans); transition: background-color .15s ease; }
+  .btn.p { background: var(--lav); color: #fff; } .btn.p:hover { background: var(--lav-h); }
+  .btn.s { background: var(--s1); border: 1px solid var(--hair); color: var(--ink); } .btn.s:hover { background: var(--s2); }
+  .hero { padding: 112px 0 64px; }
+  h1 { font: 600 clamp(64px, 11vw, 148px)/1 var(--sans); letter-spacing: -.045em; background: linear-gradient(180deg, #fff 30%, #8a8f98); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .24em; margin-bottom: -.16em; }
+  .lede { margin-top: 12px; max-width: 32ch; font: 400 22px/1.4 var(--sans); color: var(--sub); }
+  .lede b { color: var(--ink); font-weight: 500; }
+  .row { display: flex; gap: 10px; margin-top: 32px; }
+  
+  /* the product shot: the projects as an issue list */
+  .shot { position: relative; margin-top: 24px; border-radius: 16px; background: var(--s1); border: 1px solid var(--hair); box-shadow: 0 0 0 1px rgb(255 255 255 / .02), 0 40px 120px -30px rgb(94 106 210 / .35); overflow: hidden; }
+  .shot::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; background: linear-gradient(180deg, rgb(255 255 255 / .08), transparent 30%); pointer-events: none; }
+  .app { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 420px; }
+  .side { padding: 14px 10px; border-right: 1px solid var(--hair); font-size: 13px; color: var(--sub); }
+  .ws { display: flex; align-items: center; gap: 8px; padding: 6px 8px; margin-bottom: 12px; color: var(--ink); font-weight: 500; }
+  .ws i { width: 18px; height: 18px; border-radius: 5px; background: var(--lav); }
+  .side p { padding: 5px 8px; border-radius: 6px; }
+  .side p.on { background: var(--s3); color: var(--ink); }
+  .side small { display: block; padding: 14px 8px 4px; font-size: 11px; color: var(--dim); }
+  .list .hd { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px; border-bottom: 1px solid var(--hair); font-size: 13px; }
+  .list .hd b { font-weight: 500; } .list .hd span { color: var(--dim); }
+  .grp { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; background: var(--s2); font-size: 13px; color: var(--ink2); border-bottom: 1px solid var(--hair); }
+  .grp em { font-style: normal; color: var(--dim); }
+  .iss { display: grid; grid-template-columns: 70px 18px minmax(0, 1fr) auto 70px; gap: 12px; align-items: center; height: 44px; padding: 0 16px; border-bottom: 1px solid var(--hair); font-size: 14px; }
+  a.iss:hover { background: var(--s2); }
+  .iss .id { font: 400 12px/1 var(--mono); color: var(--dim); }
+  .iss .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .iss .t small { color: var(--sub); font-size: 13px; margin-left: 8px; }
+  .lab { padding: 2px 8px; border-radius: 999px; border: 1px solid var(--hair2); font-size: 12px; color: var(--ink2); display: inline-flex; align-items: center; gap: 6px; }
+  .lab::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c, var(--sub)); }
+  .iss .av { justify-self: end; width: 20px; height: 20px; border-radius: 50%; background: var(--s4); border: 1px solid var(--hair2); display: grid; place-items: center; font-size: 10px; color: var(--ink2); }
+  /* status rings */
+  .st { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--sub); }
+  .st.done { background: var(--lav); border-color: var(--lav); position: relative; }
+  .st.done::after { content: ""; position: absolute; left: 3px; top: 1px; width: 4px; height: 7px; border: solid #fff; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+  .st.prog { border-color: #f2c94c; background: conic-gradient(#f2c94c 0 50%, transparent 0); background-clip: content-box; padding: 2px; }
+  .st.live { border-color: var(--ok); background: var(--ok); box-shadow: 0 0 0 3px rgb(39 166 68 / .2); }
+  
+  .feat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: 120px 0 0; background: var(--hair); border: 1px solid var(--hair); border-radius: 12px; overflow: hidden; }
+  .feat > * { background: var(--canvas); padding: 28px; }
+  .feat h3 { font: 500 17px/1.3 var(--sans); }
+  .feat p { margin-top: 6px; color: var(--sub); font-size: 15px; }
+  .feat a h3::after { content: " ↗"; color: var(--dim); }
+  .feat a:hover { background: var(--s1); }
+  .cta { margin: 120px 0 0; padding: 56px; border-radius: 16px; background: var(--s1); border: 1px solid var(--hair); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 24px; }
+  .cta h2 { font: 600 clamp(28px, 3.2vw, 40px)/1.15 var(--sans); letter-spacing: -.025em; }
+  footer .wrap { display: flex; justify-content: space-between; padding: 64px 0 40px; color: var(--dim); font-size: 13px; }
+  @media (max-width: 860px) {
+    nav a.h { display: none; }
+    .hero { padding: 64px 0 40px; } .lede { font-size: 19px; }
+    .app { grid-template-columns: 1fr; } .side { display: none; }
+    .iss { grid-template-columns: 18px minmax(0, 1fr) auto; } .iss .id, .iss .av { display: none; } .iss .t small { display: none; }
+    .feat { grid-template-columns: 1fr; margin-top: 72px; } .cta { margin-top: 72px; padding: 28px; }
+  }
+  </style>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
-  <nav class="nav" aria-label="Main"><div>
-    <a class="wm" href="/" translate="no">cxmxrgo</a>
-    <a href="/" aria-current="page">projects</a>
-    <a href="/about/">about</a>
-  </div></nav>
-  <main id="main">
-    <header class="hero">
-      <h1>i made these.</h1>
-      <p class="cap">Software / cxmxrgo.com</p>
-    </header>
-    <h2 class="sec cap">01 — Projects</h2>
-    <div class="th cap" aria-hidden="true"><span>Name</span><span>Description</span><span>Stack / status</span></div>
-    <ul class="rows">
-      <li style="--i:0"><a class="row" href="https://github.com/ccxmxrgo/wt-companion">
-        <h3 translate="no">WT Companion</h3><span class="d">War Thunder overlay with battle rating and team lineups</span>
-        <span class="m"><span class="tag">[Rust]</span> <span class="cap">Open source</span></span>
-      </a></li>
-      <li style="--i:1"><a class="row" href="https://github.com/ccxmxrgo/undertow">
-        <h3 translate="no">UNDERTOW</h3><span class="d">Online rhythm game where your streak is a torpedo</span>
-        <span class="m"><span class="tag">[Godot]</span> <span class="cap">Open source</span></span>
-      </a></li>
-      <li style="--i:2"><a class="row" href="https://ccxmxrgo.github.io/1theclipper-site/">
-        <h3 translate="no">1TheClipper</h3><span class="d">Turns Twitch recordings into captioned vertical clips</span>
-        <span class="m"><span class="tag">[Python]</span> <span class="cap">Live</span></span>
-      </a></li>
-      <li style="--i:3"><div class="row">
-        <h3 translate="no">Continuous</h3><span class="d">Moves a Claude task to the next account at a usage limit</span>
-        <span class="m"><span class="tag">[JavaScript]</span> <span class="cap">Private</span></span>
-      </div></li>
-      <li style="--i:4"><div class="row">
-        <h3 translate="no">Takeover</h3><span class="d">Self-hosted chat for friends, with voice and screen sharing</span>
-        <span class="m"><span class="tag">[Rust]</span> <span class="cap">Private</span></span>
-      </div></li>
-      <li style="--i:5"><div class="row">
-        <h3 translate="no">PartScout</h3><span class="d">PC part prices across EU and UK shops, tax included</span>
-        <span class="m"><span class="tag">[TypeScript]</span> <span class="cap">Private</span></span>
-      </div></li>
-    </ul>
-  </main>
+<a class="skip" href="#main">Skip to content</a>
+<nav><div class="wrap"><a class="logo" href="/" aria-label="cxmxrgo, home">C</a><a class="h" href="#work">Projects</a><a href="/about/">About</a><a class="btn p" href="https://github.com/ccxmxrgo" rel="me">GitHub</a></div></nav>
+<main class="wrap" id="main">
+  <section class="hero">
+    <h1 translate="no">cxmxrgo</h1>
+    <p class="lede"><b>my portfolio.</b> Apps, tools and games, tracked like work in progress.</p>
+    <div class="row"><a class="btn p" href="https://github.com/ccxmxrgo" rel="me">Open GitHub</a><a class="btn s" href="/about/">About</a></div>
+  </section>
+  <section class="shot" id="work" aria-label="Projects">
+    <div class="app">
+      <aside class="side" aria-hidden="true">
+        <div class="ws"><i></i>cxmxrgo</div>
+        <p class="on">All projects</p><p>Open source</p><p>Live</p><p>Private</p>
+        <small>Stacks</small><p>Rust</p><p>Godot</p><p>Python</p><p>TypeScript</p>
+      </aside>
+      <div class="list">
+        <div class="hd"><b>All projects</b><span>6</span></div>
+        <div class="grp"><span class="st live"></span>Live <em>1</em></div>
+        <a class="iss" href="https://ccxmxrgo.github.io/1theclipper-site/"><span class="id">CXM-3</span><span class="st live"></span><span class="t">1TheClipper<small>Turns Twitch recordings into captioned vertical clips</small></span><span class="lab" style="--c:#4ea7fc">Python</span><span class="av">C</span></a>
+        <div class="grp"><span class="st done"></span>Open source <em>2</em></div>
+        <a class="iss" href="https://github.com/ccxmxrgo/wt-companion"><span class="id">CXM-1</span><span class="st done"></span><span class="t">WT Companion<small>War Thunder overlay with battle rating and team lineups</small></span><span class="lab" style="--c:#eb5757">Rust</span><span class="av">C</span></a>
+        <a class="iss" href="https://github.com/ccxmxrgo/undertow"><span class="id">CXM-2</span><span class="st done"></span><span class="t">UNDERTOW<small>Online rhythm game where your streak is a torpedo</small></span><span class="lab" style="--c:#bb87fc">Godot</span><span class="av">C</span></a>
+        <div class="grp"><span class="st prog"></span>In progress, private <em>3</em></div>
+        <div class="iss"><span class="id">CXM-4</span><span class="st prog"></span><span class="t">Continuous<small>Moves a Claude task to the next account at a usage limit</small></span><span class="lab" style="--c:#f2c94c">JavaScript</span><span class="av">C</span></div>
+        <div class="iss"><span class="id">CXM-5</span><span class="st prog"></span><span class="t">Takeover<small>Self-hosted chat for friends, with voice and screen sharing</small></span><span class="lab" style="--c:#eb5757">Rust</span><span class="av">C</span></div>
+        <div class="iss"><span class="id">CXM-6</span><span class="st prog"></span><span class="t">PartScout<small>PC part prices across EU and UK shops, tax included</small></span><span class="lab" style="--c:#4ea7fc">TypeScript</span><span class="av">C</span></div>
+      </div>
+    </div>
+  </section>
+  <section class="feat" aria-label="Public projects">
+    <a href="https://github.com/ccxmxrgo/wt-companion"><h3>WT Companion</h3><p>An overlay for War Thunder that shows battle ratings and both team lineups.</p></a>
+    <a href="https://github.com/ccxmxrgo/undertow"><h3>UNDERTOW</h3><p>An online rhythm game. Keep your streak and it fires a torpedo.</p></a>
+    <a href="https://ccxmxrgo.github.io/1theclipper-site/"><h3>1TheClipper</h3><p>Point it at a Twitch recording and get vertical clips with captions.</p></a>
+  </section>
+  <section class="cta"><h2>All the public code is on GitHub.</h2><a class="btn p" href="https://github.com/ccxmxrgo" rel="me">Open GitHub</a></section>
+</main>
+<footer><div class="wrap"><span>cxmxrgo</span><a href="/about/">About</a></div></footer>
 </body>
 </html>
