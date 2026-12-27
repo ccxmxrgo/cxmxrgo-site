@@ -69,16 +69,19 @@ h1 { font: 700 clamp(64px, 14vw, 192px)/1 var(--sans); letter-spacing: -.045em; 
 
 /* What can be opened is lit while the pointer or the keyboard is on it */
 .lit { position: relative; isolation: isolate; text-decoration: none; }
-.lit::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--lit); image-rendering: pixelated; box-shadow: inset 0 0 0 1px #4a4a4a; opacity: 0; transition: opacity .12s ease; }
+.lit::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--lit); image-rendering: pixelated; box-shadow: inset 0 0 0 1px #4a4a4a; opacity: 0; transition: opacity .12s ease; }
 .lit:focus-visible { outline-offset: -2px; }
 .lit:focus-visible::before, .lit:active::before { opacity: 1; }
 .lit .ic { color: var(--mu); transition: color .15s ease; }
+/* The arrow goes the way it points, and the next one follows it in */
+.ic path { transition: transform .2s var(--out); }
+.ic path + path { transform: translate(-16px, 16px); }
 /* Small things in the bright corner stand on black */
 .lit :is(.tag, .ic) { background: var(--bg); box-shadow: 0 0 0 4px var(--bg); }
 
 /* All projects */
-.list { border: 1px solid var(--box); }
-.grp { display: flex; align-items: center; gap: 12px; padding: 12px 24px; font: 600 17px/24px var(--sans); color: #b8b8b8; border-bottom: 1px solid var(--box); }
+.list { position: relative; border: 1px solid var(--box); }
+.grp { --pad: 24px; position: relative; display: flex; align-items: center; gap: 12px; padding: 12px var(--pad); font: 600 17px/24px var(--sans); color: #b8b8b8; border-bottom: 1px solid var(--box); }
 .grp:not(:first-child) { border-top: 1px solid var(--box); }
 .grp::before { content: ""; width: 9px; height: 9px; border: 1px solid #6a6a6a; }
 .grp[data-is=live] { color: var(--green); }
@@ -94,14 +97,14 @@ h1 { font: 700 clamp(64px, 14vw, 192px)/1 var(--sans); letter-spacing: -.045em; 
 .row .d { transition: color .15s ease; }
 
 /* The three that anybody can open */
-.cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--box); }
+.cells { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--box); }
 .cell { padding: 24px 24px 64px; }
 .cell + .cell { border-left: 1px solid var(--box); }
 .cell h3 { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .cell p { margin-top: 12px; max-width: 32ch; font: 500 17px/24px var(--sans); color: #b8b8b8; text-wrap: pretty; transition: color .15s ease; }
 
 /* The last box */
-.end { margin-top: 112px; padding: 40px; border: 1px solid var(--box); background: var(--lit); background-size: 800px 352px; image-rendering: pixelated; }
+.end { position: relative; isolation: isolate; margin-top: 112px; padding: 40px; border: 1px solid var(--box); background: var(--lit); background-size: 800px 352px; image-rendering: pixelated; }
 .end h2 { font: 700 clamp(32px, 4.6vw, 56px)/1.05 var(--sans); letter-spacing: -.03em; max-width: 14em; text-transform: lowercase; text-wrap: balance; }
 .end .acts { margin-top: 32px; }
 
@@ -125,22 +128,59 @@ footer a { display: flex; align-items: center; min-height: 44px; padding-left: 1
   .lit:hover::before { opacity: 1; }
   .lit:hover :is(.d, .tag, p) { color: #e4e4e4; }
   .lit:hover .ic { color: var(--fg); }
+  .lit:hover .ic path { transform: translate(16px, -16px); transition-duration: .32s; }
+  .lit:hover .ic path + path { transform: none; }
   .say a:hover { text-decoration-color: currentColor; }
 }
 .lit:is(:active, :focus-visible) :is(.d, .tag, p) { color: #e4e4e4; }
 .nav a:not(.btn):active, footer a:active, .lit:is(:active, :focus-visible) .ic { color: var(--fg); }
 
-/* One entrance, on load: the name leads and the light follows */
-.hero .wrap > * { animation: rise .5s var(--out) backwards; }
-.hero .wrap > :nth-child(2) { animation-delay: 60ms; }
+/* ---------- Motion ---------- */
+
+/* The title leads: its letters rise out of the line, each gap shorter than the one before. Then the full stop falls, and where it
+   lands the light begins (motion.js). The rest of the top comes in under it, and can be used at once. */
+h1 i { display: inline-block; font-style: normal; animation: letter .7s var(--out) var(--d, 0ms) backwards; }
+@keyframes letter { from { transform: translateY(125%); clip-path: inset(-10% -10% 100% -10%); } to { clip-path: inset(-10% -10% -25% -10%); } }
+/* It falls as things fall, touches the line halfway through, and jumps up twice, less each time */
+h1 .stop { animation: stop .8s linear(0, .01 5%, .04 10%, .09 15%, .16 20%, .25 25%, .36 30%, .49 35%, .64 40%, .81 45%, 1 50%, .965 55%, .945 60%, .938 64%, .945 68%, .965 73%, 1 78%, .991 83%, .988 87%, .991 91%, 1 96%, 1) .38s backwards; }
+@keyframes stop { from { transform: translateY(-1.75em); } }
+.acts, .say > * { animation: rise .5s var(--out) .3s backwards; }
+.end .acts { animation: none; }
+.say > :nth-child(2) { animation-delay: .35s; }
+.say > :nth-child(3) { animation-delay: .39s; }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
 @keyframes fade { from { opacity: 0; } }
 
-@media (prefers-reduced-motion: reduce) {
-  .hero::before { animation: none; }
-  .hero .wrap > * { animation: fade .2s ease backwards; }
-  .btn:active { transform: none; }
+/* With motion.js the light is drawn, and its pictures are not needed */
+.live .hero::before { content: none; }
+.live .end, .live .lit::before { background-image: none; }
+.dots { position: absolute; right: 0; bottom: 0; z-index: -1; image-rendering: pixelated; pointer-events: none; }
+.veil { position: absolute; inset: -1px; z-index: 2; width: calc(100% + 2px); height: calc(100% + 2px); background: var(--bg); image-rendering: pixelated; pointer-events: none; }
+.lit { overflow: clip; }
+.sec { transition: transform .7s var(--out), clip-path .7s var(--out); clip-path: inset(-10% -5% -25% -5%); }
+.sec.low { transform: translateY(125%); clip-path: inset(-10% -5% 100% -5%); }
+
+/* Live means now: a square goes out from the green one, once every few seconds */
+.grp[data-is=live]::after { content: ""; position: absolute; left: var(--pad); top: calc(50% - 4.5px); width: 9px; height: 9px; border: 1px solid var(--green); opacity: 0; animation: live 3.6s var(--out) 2s infinite; }
+@keyframes live { from { opacity: .9; } 40%, to { opacity: 0; transform: scale(3); } }
+
+/* From one page to the other the bar stays, and the old page fades over the new one */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .nav { view-transition-name: nav; }
+  ::view-transition-old(root) { z-index: 1; mix-blend-mode: normal; animation: leave .16s ease both; }
+  ::view-transition-new(root) { mix-blend-mode: normal; animation: none; }
 }
+@keyframes leave { to { opacity: 0; } }
+
+/* Less motion: everything is there together, with a short fade, and nothing travels */
+@media (prefers-reduced-motion: reduce) {
+  .hero::before, h1 i, h1 .stop, .grp[data-is=live]::after { animation: none; }
+  h1, .hero .acts, .say > * { animation: fade .2s ease backwards; animation-delay: 0s !important; }
+  .btn:active, .ic path, .lit:hover .ic path { transform: none; }
+  .ic path + path, .lit:hover .ic path + path { display: none; }
+}
+@media print { .veil { display: none; } .sec.low { transform: none; clip-path: none; } }
 
 @media (max-width: 1199px) {
   .hero::before { width: 720px; height: 408px; }
@@ -163,7 +203,7 @@ footer a { display: flex; align-items: center; min-height: 44px; padding-left: 1
   h1, .about h1 { font-size: min(21.5vw, 120px); }
   .say :is(p, a) { font-size: 20px; }
   .sec { margin-top: 88px; }
-  .grp { padding-inline: 16px; }
+  .grp { --pad: 16px; }
   .row { gap: 4px 12px; padding: 16px; }
   .cells { grid-template-columns: minmax(0, 1fr); }
   .cell { padding: 20px 16px 24px; }

@@ -21,7 +21,9 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/cascadia-mono.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=3">
+  <link rel="stylesheet" href="/style.css?v=4">
+  <script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.className = "live"</script>
+  <script src="/motion.js?v=1" defer onerror="document.documentElement.className = ''"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -33,7 +35,7 @@
 </div></nav>
 <main id="main" class="about">
   <div class="hero"><div class="wrap">
-    <h1>about.</h1>
+    <h1 aria-label="about"><span aria-hidden="true"><i style="--d:0ms">a</i><i style="--d:50ms">b</i><i style="--d:95ms">o</i><i style="--d:135ms">u</i><i style="--d:170ms">t</i><i class="stop">.</i></span></h1>
     <div class="say">
       <p>I design, build and ship my own software.</p>
       <p>Rust and TypeScript for apps, Godot for games.</p>
