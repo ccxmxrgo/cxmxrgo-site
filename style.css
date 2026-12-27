@@ -33,7 +33,6 @@ a { color: inherit; text-underline-offset: 4px; touch-action: manipulation; }
 .wrap { width: min(1200px, 100% - 2 * var(--edge)); margin-inline: auto; }
 .skip { position: absolute; left: var(--edge); top: 8px; padding: 8px 12px; background: var(--fg); color: var(--bg); z-index: 4; }
 .skip:not(:focus) { clip-path: inset(50%); }
-.cap { font: 400 12px/20px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mu); }
 .ic { flex: none; display: block; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.2; }
 
 /* Header */
@@ -58,19 +57,15 @@ a { color: inherit; text-underline-offset: 4px; touch-action: manipulation; }
 .hero { position: relative; isolation: isolate; overflow: clip; border-bottom: 1px solid var(--ln); }
 .hero::before { content: ""; position: absolute; right: 0; bottom: 0; z-index: -1; width: 960px; height: 544px; background: url("/light-in.png") 100% 0 / 1000% 100% no-repeat; image-rendering: pixelated; animation: light .9s steps(9) .1s backwards; }
 @keyframes light { from { background-position-x: 0; } }
-.hero .wrap { padding-block: 104px 112px; }
+.hero .wrap { padding-block: 128px 136px; }
 h1 { font: 700 clamp(64px, 14vw, 192px)/1 var(--sans); letter-spacing: -.045em; margin-left: -.045em; text-transform: lowercase; }
 .dot::after { content: "."; content: "." / ""; }
-.lede { margin-top: 28px; max-width: 32ch; font: 500 22px/1.45 var(--sans); letter-spacing: -.01em; color: #a0a0a0; text-wrap: pretty; }
 /* Words that reach the light keep a dark rim, so the dots stay out of them */
-.lede, .say, .lit { text-shadow: 1px 0 var(--bg), -1px 0 var(--bg), 0 1px var(--bg), 0 -1px var(--bg); }
-.lede b { font-weight: 500; color: var(--fg); }
-.hero .acts { margin-top: 36px; }
+.say, .lit { text-shadow: 1px 0 var(--bg), -1px 0 var(--bg), 0 1px var(--bg), 0 -1px var(--bg); }
+.hero .acts { margin-top: 48px; }
 
-/* A part of the page: its name, with its number large and almost black behind it */
-.sec { position: relative; isolation: isolate; display: flex; justify-content: space-between; gap: 24px; margin: 112px 0 20px; }
-.sec::before { content: attr(data-n); content: attr(data-n) / ""; position: absolute; left: -2px; top: -32px; z-index: -1; font: 700 72px/1 var(--mono); letter-spacing: -.03em; color: #161616; }
-.sec h2 { font: inherit; }
+/* A part of the page: its name, and nothing around it */
+.sec { margin: 112px 0 32px -.03em; font: 700 clamp(40px, 5vw, 64px)/1 var(--sans); letter-spacing: -.03em; text-transform: lowercase; }
 
 /* What can be opened is lit while the pointer or the keyboard is on it */
 .lit { position: relative; isolation: isolate; text-decoration: none; }
@@ -83,18 +78,19 @@ h1 { font: 700 clamp(64px, 14vw, 192px)/1 var(--sans); letter-spacing: -.045em; 
 
 /* All projects */
 .list { border: 1px solid var(--box); }
-.grp { display: flex; align-items: center; gap: 10px; padding: 11px 24px; border-bottom: 1px solid var(--box); }
+.grp { display: flex; align-items: center; gap: 12px; padding: 12px 24px; font: 600 17px/24px var(--sans); color: #b8b8b8; border-bottom: 1px solid var(--box); }
 .grp:not(:first-child) { border-top: 1px solid var(--box); }
-.grp::before { content: ""; width: 7px; height: 7px; border: 1px solid #6a6a6a; }
+.grp::before { content: ""; width: 9px; height: 9px; border: 1px solid #6a6a6a; }
 .grp[data-is=live] { color: var(--green); }
 .grp[data-is=live]::before { background: var(--green); border-color: var(--green); }
 .grp[data-is=open] { color: var(--fg); }
 .grp[data-is=open]::before { background: var(--fg); border-color: var(--fg); }
-.grp span { margin-left: auto; color: var(--mu); }
+.grp span { margin-left: auto; color: #b8b8b8; font-variant-numeric: tabular-nums; }
 .list li + li { border-top: 1px solid var(--ln); }
-.row { display: grid; grid-template-columns: 56px 216px minmax(0, 1fr) auto 16px; gap: 4px 24px; align-items: center; padding: 18px 24px; color: var(--mu); }
+.row { display: grid; grid-template-columns: 64px 200px minmax(0, 1fr) auto 16px; gap: 4px 24px; align-items: center; padding: 20px 24px; font: 500 17px/24px var(--sans); color: #b8b8b8; }
 /* Tabular figures give the 1 in 1TheClipper its foot, so it does not read as a slash */
 .row h4, .cell h3 { font: 600 22px/28px var(--sans); letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: var(--fg); }
+.row .id { white-space: nowrap; }
 .row .d { transition: color .15s ease; }
 
 /* The three that anybody can open */
@@ -102,7 +98,7 @@ h1 { font: 700 clamp(64px, 14vw, 192px)/1 var(--sans); letter-spacing: -.045em; 
 .cell { padding: 24px 24px 64px; }
 .cell + .cell { border-left: 1px solid var(--box); }
 .cell h3 { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.cell p { margin-top: 12px; max-width: 40ch; color: var(--mu); text-wrap: pretty; transition: color .15s ease; }
+.cell p { margin-top: 12px; max-width: 32ch; font: 500 17px/24px var(--sans); color: #b8b8b8; text-wrap: pretty; transition: color .15s ease; }
 
 /* The last box */
 .end { margin-top: 112px; padding: 40px; border: 1px solid var(--box); background: var(--lit); background-size: 800px 352px; image-rendering: pixelated; }
@@ -118,27 +114,25 @@ footer a { display: flex; align-items: center; min-height: 44px; padding-left: 1
 .about { display: flex; flex-direction: column; flex: 1; }
 .about .hero { flex: 1; border: 0; }
 .about h1 { font-size: clamp(64px, 11vw, 144px); }
-.about .cap { margin-top: 20px; }
-.say { margin-top: 64px; }
+.say { margin-top: 48px; }
 .say p { max-width: 34em; margin-bottom: 1em; font: 500 22px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: pretty; }
-.say a { display: inline-flex; align-items: center; min-height: 44px; text-decoration-color: var(--mu); transition: text-decoration-color .15s ease; }
+.say a { font: 500 22px/1.45 var(--sans); letter-spacing: -.01em; display: inline-flex; align-items: center; min-height: 44px; text-decoration-color: var(--mu); transition: text-decoration-color .15s ease; }
 
 @media (hover: hover) and (pointer: fine) {
   .nav a:not(.btn):hover, footer a:hover { color: var(--fg); }
   .btn:hover { background: var(--fg); border-color: var(--fg); color: var(--bg); }
   .btn.main:hover { background: #d4d4d4; border-color: #d4d4d4; }
   .lit:hover::before { opacity: 1; }
-  .lit:hover :is(.d, .tag, p) { color: #cfcfcf; }
+  .lit:hover :is(.d, .tag, p) { color: #e4e4e4; }
   .lit:hover .ic { color: var(--fg); }
   .say a:hover { text-decoration-color: currentColor; }
 }
-.lit:is(:active, :focus-visible) :is(.d, .tag, p) { color: #cfcfcf; }
+.lit:is(:active, :focus-visible) :is(.d, .tag, p) { color: #e4e4e4; }
 .nav a:not(.btn):active, footer a:active, .lit:is(:active, :focus-visible) .ic { color: var(--fg); }
 
 /* One entrance, on load: the name leads and the light follows */
 .hero .wrap > * { animation: rise .5s var(--out) backwards; }
 .hero .wrap > :nth-child(2) { animation-delay: 60ms; }
-.hero .wrap > :nth-child(3) { animation-delay: 110ms; }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
 @keyframes fade { from { opacity: 0; } }
 
@@ -152,9 +146,10 @@ footer a { display: flex; align-items: center; min-height: 44px; padding-left: 1
   .hero::before { width: 720px; height: 408px; }
 }
 @media (max-width: 1023px) {
-  .hero .wrap { padding-block: 88px 152px; }
-  .row { grid-template-columns: 48px minmax(0, 1fr) auto 16px; }
-  .row .d { grid-row: 2; grid-column: 2 / 4; }
+  .hero .wrap { padding-block: 104px 168px; }
+  /* Only the name and what it is made with: nothing goes under a name here */
+  .row { grid-template-columns: minmax(0, 1fr) auto 16px; }
+  .row :is(.id, .d) { display: none; }
 }
 @media (max-width: 759px) {
   :root { --gap: 16px; }
@@ -163,14 +158,13 @@ footer a { display: flex; align-items: center; min-height: 44px; padding-left: 1
   .nav .btn { margin-left: 9px; }
   /* The light keeps to the empty ground under the buttons */
   .hero::before { width: 480px; height: 272px; }
-  .hero .wrap { padding-block: 64px 160px; }
+  .hero .wrap { padding-block: 72px 176px; }
+  .hero .acts { margin-top: 36px; }
   h1, .about h1 { font-size: min(21.5vw, 120px); }
-  .lede, .say p { font-size: 20px; }
+  .say :is(p, a) { font-size: 20px; }
   .sec { margin-top: 88px; }
   .grp { padding-inline: 16px; }
-  .row { grid-template-columns: minmax(0, 1fr) auto 16px; gap: 4px 12px; padding: 16px; }
-  .row .id { display: none; }
-  .row .d { grid-column: 1 / -1; }
+  .row { gap: 4px 12px; padding: 16px; }
   .cells { grid-template-columns: minmax(0, 1fr); }
   .cell { padding: 20px 16px 24px; }
   .cell + .cell { border-left: 0; border-top: 1px solid var(--box); }
