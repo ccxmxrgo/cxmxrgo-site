@@ -1,6 +1,6 @@
-// What moves on the site, all from one idea: a light made of dots. The full stop after the title lands and switches it on, it follows
+// What moves on the home page, all from one idea: a light made of dots. The full stop after the title lands and switches it on, it follows
 // the pointer, a press sends a ring through it, and it uncovers each part of the page the first time that part is reached.
-// The About page has its own: a straight beam goes down it, the way a page is read, and comes to rest as a low sea of light.
+// About has its own idea, white on black turned over: see the function about.
 // Without this file, or where less motion is wanted, the light is a still picture and everything is simply there (style.css).
 (() => {
   const root = document.documentElement
@@ -24,6 +24,11 @@
     step(dt) { this.v += ((this.to - this.at) * this.pull - this.v * this.drag) * dt; this.at += this.v * dt }
     get still() { return Math.abs(this.to - this.at) < .002 && Math.abs(this.v) < .01 }
   }
+
+  /** Once, when a part comes into sight. */
+  const reach = (el, margin, then) => { const eye = new IntersectionObserver(([e]) => { if (e.isIntersecting) { eye.disconnect(); then() } }, { rootMargin: `0px 0px -${margin}% 0px` }); eye.observe(el) }
+
+  if (document.querySelector('.about')) return about()
 
   /** The light of one box. It only draws while it is on the screen and something in it changes. */
   class Light {
@@ -93,41 +98,8 @@
     }
   }
 
-  /** The light of the About page. A beam comes down with the words behind it, and lies down along the bottom as water does:
-   *  it rises under the pointer, and a press sends a wave to both sides. */
-  class Sea extends Light {
-    /** The words are uncovered by style.css, so they never wait for this file; the beam reads its place from them. */
-    scan(words) { this.fall = words.getAnimations()[0]; this.wake() }
-    get beam() { const f = this.fall, t = f && f.playState !== 'finished' ? f.currentTime / f.effect.getTiming().duration : 1; return t < 1 ? 1 - (1 - t) ** 2 : 1 }
-    get busy() { return super.busy || this.beam < 1 || this.on.to < 1 }
-    draw(t) {
-      if (!this.w) return
-      const { w, h, dots, px, sx } = this, s = t / 1000, at = this.beam, near = Math.max(0, this.near.at)
-      if (at > .72 && !this.on.to) { this.on.pull = 30; this.on.drag = 7; this.on.to = 1 } // it rises to meet the beam, a little too far, and settles
-      const deep = clamp(h * px * .2, 96, 132) / px * Math.max(0, this.on.at), lift = 56 / px, R = 170 / px
-      for (let x = 0; x < w; x++) {
-        const c = x * px
-        let top = deep * (1 + .2 * Math.sin(c * .0062 + s * .55) + .13 * Math.sin(c * .0151 - s * .8))
-        const d = Math.abs(x - this.x.at) / R
-        if (near > .01 && d < 1) top += near * lift * (1 - d * d) ** 2
-        for (const r of this.rings) { const a = r.age / r.life, k = 1 - Math.abs(Math.abs(x - r.x) - r.reach * out(a)) / r.wide; if (k > 0) top += lift * r.strong * (1 - a) * k * k * (3 - 2 * k) }
-        sx[x] = top
-      }
-      const line = at * (h + 14) - 7, bright = 3.9 * Math.min(1, (1 - at) * 9), wide = 52 / px
-      for (let y = 0, i = 0; y < h; y++) {
-        const up = h - .5 - y, row = (y - h & 7) * 8, k = 1 - Math.abs(y - line) / wide, b = k > 0 ? bright * k * k : 0
-        for (let x = 0; x < w; x++, i++) {
-          const u = 1 - up / sx[x], v = Math.max(b, u > 0 && sx[x] > .5 ? 4.1 * u * Math.sqrt(u) : 0)
-          dots[i] = v > 0 ? GREYS[Math.min(4, v + BAYER[row + (x - w & 7)] | 0)] : 0
-        }
-      }
-      this.pen.putImageData(this.image, 0, 0); this.drawn = t
-    }
-  }
-
-  /** A box is under a black cover until it is reached. Then the light runs over it: from its top left to the corner where the light
-   *  lives, or on the About page straight down, row after row. */
-  function uncover(box, down, then) {
+  /** A box is under a black cover until it is reached. Then the light runs over it, from its top left to the corner where the light lives. */
+  function uncover(box, then) {
     const veil = Object.assign(document.createElement('canvas'), { className: 'veil', ariaHidden: 'true' })
     let gone = false
     const end = () => { if (gone) return; gone = true; veil.remove(); box.removeEventListener('focusin', end); then?.() }
@@ -136,14 +108,14 @@
       if (gone) return
       const px = Math.max(3, big()), w = Math.ceil(veil.clientWidth / px), h = Math.ceil(veil.clientHeight / px), pen = veil.getContext('2d')
       veil.width = w; veil.height = h; veil.style.background = 'none'
-      const image = pen.createImageData(w, h), dots = new Uint32Array(image.data.buffer), WIDE = down ? 34 : 52, side = down ? 0 : .5, all = w * side + h + WIDE
+      const image = pen.createImageData(w, h), dots = new Uint32Array(image.data.buffer), WIDE = 52, all = w * .5 + h + WIDE
       const long = clamp(all * 3.2, 650, 1000); let from = 0, lit = false // a longer way takes a little longer
       const step = t => {
         if (gone) return
         from ||= t
         const p = Math.min(1, (t - from) / long), front = all * (1 - (1 - p) ** 2.2)
         for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
-          const e = (front - x * side - y) / WIDE, b = BAYER[(y - h & 7) * 8 + (x - w & 7)]
+          const e = (front - x * .5 - y) / WIDE, b = BAYER[(y - h & 7) * 8 + (x - w & 7)]
           if (e <= 0) dots[i] = GROUND
           else if (e >= 1 || (e - .34) / .66 > b) dots[i] = 0
           else dots[i] = GREYS[Math.min(4, 3.4 * Math.sin(Math.PI * Math.min(1, e * 1.25)) + b | 0)] || GROUND
@@ -156,32 +128,21 @@
     }
   }
 
-  /** Once, when a part comes into sight. */
-  const reach = (el, margin, then) => { const eye = new IntersectionObserver(([e]) => { if (e.isIntersecting) { eye.disconnect(); then() } }, { rootMargin: `0px 0px -${margin}% 0px` }); eye.observe(el) }
-
-  // The top of the page. On the home page the full stop lands, and the light goes out from there. On About the beam comes down.
-  const hero = document.querySelector('.hero'), about = !!hero.closest('.about')
-  const sky = new (about ? Sea : Light)(hero, { dot: big, rx: 236, ry: 132, top: 4.5, awake: true })
-  let lands
-  if (about) {
-    const words = hero.querySelector('.wrap')
-    sky.scan(words)
-    words.addEventListener('focusin', () => sky.fall?.finish()) // whoever comes by keyboard waits for nothing
-    lands = sky.fall ? Math.max(0, sky.fall.effect.getTiming().duration * .6 - sky.fall.currentTime) : 0
-  } else {
-    const stop = hero.querySelector('.stop'), fall = stop.getAnimations()[0], time = fall?.effect.getTiming(), LANDS = .5
-    lands = fall ? Math.max(0, time.delay + time.duration * LANDS - fall.currentTime) : 0
-    setTimeout(() => {
-      const r = stop.getBoundingClientRect(); sky.fit()
-      sky.ring(r.left + r.width / 2, r.bottom - r.height * .2, { reach: Math.hypot(sky.w, sky.h), wide: 20, life: 1.2, strong: 3.4 })
-      sky.on.pull = 26; sky.on.drag = 9.5; sky.on.to = 1; sky.wake()
-    }, lands)
-  }
+  // The top of the page: the full stop lands, and the light goes out from there
+  const hero = document.querySelector('.hero'), stop = hero.querySelector('.stop')
+  const sky = new Light(hero, { dot: big, rx: 236, ry: 132, top: 4.5, awake: true })
+  const fall = stop.getAnimations()[0], time = fall?.effect.getTiming(), LANDS = .5
+  const lands = fall ? Math.max(0, time.delay + time.duration * LANDS - fall.currentTime) : 0
+  setTimeout(() => {
+    const r = stop.getBoundingClientRect(); sky.fit()
+    sky.ring(r.left + r.width / 2, r.bottom - r.height * .2, { reach: Math.hypot(sky.w, sky.h), wide: 20, life: 1.2, strong: 3.4 })
+    sky.on.pull = 26; sky.on.drag = 9.5; sky.on.to = 1; sky.wake()
+  }, lands)
   hero.addEventListener('pointermove', e => mouse(e) && sky.follow(e))
   hero.addEventListener('pointerleave', () => sky.leave())
-  hero.addEventListener('pointerdown', e => sky.ring(e.clientX, e.clientY, about ? { reach: sky.w * .7, wide: 130 / sky.px, life: 1.6, strong: 1.3 } : {}))
+  hero.addEventListener('pointerdown', e => sky.ring(e.clientX, e.clientY))
 
-  // The titles of the parts come in, and their boxes are uncovered just behind them. What is already in sight waits for the top.
+  // The titles of the parts rise, and their boxes are uncovered just behind them. What is already in sight waits for the top.
   const ready = performance.now() + lands + 120
   const later = (ms, then) => setTimeout(then, Math.max(ms, ready + ms - performance.now()))
   for (const title of document.querySelectorAll('.sec')) { title.classList.add('low'); reach(title, 10, () => later(0, () => title.classList.remove('low'))) }
@@ -193,8 +154,8 @@
       box.addEventListener('pointerleave', () => light.leave())
       box.addEventListener('pointerdown', e => light.ring(e.clientX, e.clientY))
     }
-    const go = uncover(box, about, () => { if (light) { light.on.pull = 40; light.on.drag = 12; light.on.to = 1; light.wake() } })
-    reach(box, 18, () => later(about ? 240 : 120, go))
+    const go = uncover(box, () => { if (light) { light.on.pull = 40; light.on.drag = 12; light.on.to = 1; light.wake() } })
+    reach(box, 18, () => later(120, go))
   }
 
   // What can be opened: the light comes out of its corner and stays near the pointer. By keyboard it is there at once.
@@ -214,4 +175,75 @@
     if (!e.detail) return
     e.preventDefault(); history.pushState(null, '', '#work'); document.getElementById('work').scrollIntoView({ behavior: 'smooth' })
   })
+
+  /** About: whatever is white turns what it covers black. Each title starts on a white disc that shrinks into its full stop (style.css).
+   *  At the top that full stop is alive: it leaves its place, grows and goes with the pointer, and comes back to end the word. */
+  function about() {
+    const hero = document.querySelector('.hero'), stop = hero.querySelector('.stop'), SIZE = 160
+    const lens = Object.assign(document.createElement('div'), { className: 'lens', ariaHidden: 'true' }); hero.append(lens)
+    const x = new Spring(0, 130, 15), y = new Spring(0, 130, 15), r = new Spring(0, 210, 19), all = [x, y, r]
+    let out = false, going = false, begun = false, asked = 0, last = 0, back = 0
+    /** Where the full stop stands and how big it is. The numbers are the font's own, for a letter one em high. */
+    const home = () => { const h = hero.getBoundingClientRect(), s = stop.getBoundingClientRect(), em = parseFloat(getComputedStyle(stop).fontSize); return [s.left - h.left + .1484 * em, s.top - h.top + .761 * em, .1015 * em] }
+    const to = (...at) => { at.forEach((v, i) => { all[i].to = v }); if (!asked) { last = performance.now(); asked = requestAnimationFrame(frame) } }
+    const go = (e, size) => {
+      if (!begun) return
+      if (!out) { home().forEach((v, i) => all[i].set(v)); out = true; stop.classList.add('away'); lens.style.visibility = 'visible' }
+      const h = hero.getBoundingClientRect(); clearTimeout(back); to(e.clientX - h.left, e.clientY - h.top, size)
+    }
+    const leave = () => { if (out) { to(...home()); going = true } }
+    function frame(t) {
+      asked = 0
+      const dt = clamp((t - last) / 1000, 0, .05); last = t
+      for (let n = 0; n < 4; n++) for (const s of all) s.step(dt / 4)
+      const still = all.every(s => Math.abs(s.to - s.at) < .3 && Math.abs(s.v) < 6)
+      if (still && going) { out = going = false; stop.classList.remove('away'); lens.style.visibility = ''; return }
+      // It stretches the way it flies
+      const long = Math.min(.22, Math.hypot(x.v, y.v) / 9000), k = Math.max(3, r.at) / SIZE
+      lens.style.transform = `translate(${x.at - SIZE}px, ${y.at - SIZE}px) rotate(${Math.atan2(y.v, x.v)}rad) scale(${k * (1 + long)}, ${k * (1 - long)})`
+      if (!still) asked = requestAnimationFrame(frame)
+    }
+    const size = () => innerWidth < 760 ? 44 : 72
+    hero.addEventListener('pointermove', e => { if (mouse(e)) { going = false; go(e, size()) } })
+    hero.addEventListener('pointerleave', e => mouse(e) && leave()) // a finger leaves as soon as it is lifted: the full stop goes back a moment later
+    hero.addEventListener('pointerdown', e => { going = false; go(e, size()); r.v = Math.min(r.v + 1500, 1500); if (!mouse(e)) back = setTimeout(leave, 700) })
+    hero.addEventListener('focusin', () => { for (const a of hero.getAnimations({ subtree: true })) a.finish() }) // whoever comes by keyboard waits for nothing
+    const first = stop.getAnimations({ subtree: true })[0], left = first ? Math.max(0, first.effect.getComputedTiming().endTime - first.currentTime) : 0
+    setTimeout(() => { begun = true }, left)
+
+    /** The years are wound back from this one, as they went. */
+    const wind = el => {
+      const text = el.textContent, now = new Date().getFullYear(), wheels = []
+      if (!/\d{4}/.test(text)) return
+      el.ariaHidden = 'true'; el.textContent = ''
+      for (const part of text.split(/(\d{4})/)) {
+        if (!/^\d{4}$/.test(part)) { el.append(part); continue }
+        for (const place of [1000, 100, 10, 1]) {
+          const a = Math.floor(now / place), n = Math.max(0, a - Math.floor(+part / place)), wheel = document.createElement('span'), strip = document.createElement('span')
+          wheel.className = 'wheel'; strip.innerText = Array.from({ length: n + 1 }, (_, k) => (a - k) % 10).join('\n'); wheel.append(strip); el.append(wheel)
+          if (n) wheels.push(strip.animate({ transform: ['none', `translateY(${-100 * n / (n + 1)}%)`] }, { duration: 1100, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'both' }))
+        }
+      }
+      Promise.allSettled(wheels.map(w => w.finished)).then(() => { el.textContent = text; el.ariaHidden = null })
+    }
+
+    const ready = performance.now() + left * .7, later = (ms, then) => setTimeout(then, Math.max(ms, ready + ms - performance.now()))
+    for (const title of document.querySelectorAll('.sec')) { title.classList.add('low'); reach(title, 12, () => later(0, () => title.classList.replace('low', 'in'))) }
+    for (const box of document.querySelectorAll('.list, .cells')) {
+      box.classList.add('shut')
+      reach(box.closest('section'), 24, () => later(420, () => { box.classList.remove('shut'); box.querySelectorAll('.when').forEach(wind) }))
+
+      // One white block, that goes to whatever the pointer is on
+      const block = Object.assign(document.createElement(box.matches('ul') ? 'li' : 'div'), { className: 'block', ariaHidden: 'true' }); box.append(block)
+      let on = null
+      box.addEventListener('pointerover', e => {
+        const it = mouse(e) && e.target.closest('.job, .cell')
+        if (!it || it === on) return
+        block.style.transitionProperty = on ? '' : 'opacity' // it comes up where the pointer is, not on its way there
+        block.style.transform = `translate(${it.offsetLeft}px, ${it.offsetTop}px) scale(${it.offsetWidth / box.clientWidth}, ${it.offsetHeight / box.clientHeight})`
+        block.style.opacity = 1; on = it
+      })
+      box.addEventListener('pointerleave', () => { block.style.opacity = 0; on = null })
+    }
+  }
 })()
