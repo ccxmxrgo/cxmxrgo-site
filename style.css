@@ -125,9 +125,6 @@ footer a { display: flex; align-items: center; min-height: 44px; padding-left: 1
 
 /* About */
 .about h1 { font-size: clamp(64px, 11vw, 144px); }
-.about .hero .wrap { padding-block: 152px 120px; }
-.about .say { text-shadow: none; }
-.about .say :is(p, a) { font-size: clamp(20px, 2vw, 28px); line-height: 1.4; }
 .say { margin-top: 48px; }
 .say p { max-width: 34em; margin-bottom: 1em; font: 500 22px/1.45 var(--sans); letter-spacing: -.01em; text-wrap: pretty; }
 .say a { font: 500 22px/1.45 var(--sans); letter-spacing: -.01em; display: inline-flex; align-items: center; min-height: 44px; text-decoration-color: var(--mu); transition: text-decoration-color .15s ease; }
@@ -161,6 +158,11 @@ h1 .stop { animation: stop .8s linear(0, .01 5%, .04 10%, .09 15%, .16 20%, .25 
 .say > :nth-child(3) { animation-delay: .39s; }
 .say > :nth-child(4) { animation-delay: .42s; }
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+/* On the About page all of it comes in at the same moment, and the globe has a place of its own: beside the words, or under them */
+.about h1 i, .about h1 .stop, .about .say > * { animation-delay: 0s; }
+.live .about .hero { display: grid; align-items: center; min-height: calc(100vh - 54px); min-height: min(100svh - 54px, 1100px); }
+.live .about .hero .wrap { padding-block: 72px; }
+@media (max-width: 1199px) { .live .about .hero { align-items: start; min-height: 0; } .live .about .hero .wrap { padding-bottom: calc(min(76vw, 380px) + 64px); } }
 @keyframes fade { from { opacity: 0; } }
 
 /* With motion.js the light is drawn, and its pictures are not needed */
@@ -171,38 +173,6 @@ h1 .stop { animation: stop .8s linear(0, .01 5%, .04 10%, .09 15%, .16 20%, .25 
 .lit { overflow: clip; }
 .sec { transition: transform .7s var(--out), clip-path .7s var(--out); clip-path: inset(-10% -5% -25% -5%); }
 .sec.low { transform: translateY(125%); clip-path: inset(-10% -5% 100% -5%); }
-
-/* About: white turned over. A title is there on a white disc, black on white, and the disc shrinks into its full stop. The numbers
-   are those of the font's own full stop; --w is how wide the word is. */
-.about .hero::before { content: none; }
-.about section { isolation: isolate; }
-.about .stop { display: inline-block; position: relative; font-style: normal; }
-.about h1 i { animation: none; }
-.live .about .stop { --r: calc(var(--w) * .51 + .17); color: transparent; }
-.live .about .stop::after { content: ""; position: absolute; left: .1484em; top: .761em; width: calc(var(--r) * 2em); height: calc(var(--r) * 2em); margin: calc(var(--r) * -1em) 0 0 calc(var(--r) * -1em); border-radius: 50%; background: var(--fg); mix-blend-mode: difference; pointer-events: none; transform: scale(calc(.1015 / var(--r))); }
-.live .about h1 .stop::after, .about .sec.in .stop::after { animation: disc 1.05s backwards; }
-.about .sec.in .stop::after { animation-duration: .85s; }
-@keyframes disc {
-  from { opacity: 0; transform: translate(calc(var(--w) * -.5em - .148em), -.264em) scale(.94); animation-timing-function: cubic-bezier(.23, 1, .32, 1); }
-  17%, 34% { opacity: 1; transform: translate(calc(var(--w) * -.5em - .148em), -.264em); animation-timing-function: cubic-bezier(.77, 0, .175, 1); }
-}
-.live .about h1, .about .sec.in { animation: ink .18s ease backwards; }
-@keyframes ink { from { color: transparent; } }
-.about .stop.away::after { visibility: hidden; }
-.about .say > * { animation-delay: .66s; }
-.about .say > :nth-child(2) { animation-delay: .72s; }
-.about .say > :nth-child(3) { animation-delay: .77s; }
-.about .say > :nth-child(4) { animation-delay: .81s; }
-.lens { position: absolute; left: 0; top: 0; width: 320px; height: 320px; border-radius: 50%; background: var(--fg); mix-blend-mode: difference; pointer-events: none; visibility: hidden; }
-.about .sec { transition: none; clip-path: none; }
-.about .sec.low { transform: none; visibility: hidden; }
-
-/* Its boxes open downwards, and one white block goes to whatever the pointer is on */
-.about :is(.list, .cells) { isolation: isolate; clip-path: inset(0); transition: clip-path .7s cubic-bezier(.77, 0, .175, 1); }
-.about .shut { clip-path: inset(0 0 100% 0); }
-.about .block { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border: 0; background: var(--fg); mix-blend-mode: difference; opacity: 0; pointer-events: none; transform-origin: 0 0; transition: transform .28s var(--out), opacity .14s ease; }
-.wheel { display: inline-block; height: 1lh; overflow: clip; vertical-align: top; }
-.wheel span { display: block; }
 
 /* Live means now: a square goes out from the green one, once every few seconds */
 .grp[data-is=live]::after { content: ""; position: absolute; left: var(--pad); top: calc(50% - 4.5px); width: 9px; height: 9px; border: 1px solid var(--green); opacity: 0; animation: live 3.6s var(--out) 2s infinite; }
@@ -220,11 +190,11 @@ h1 .stop { animation: stop .8s linear(0, .01 5%, .04 10%, .09 15%, .16 20%, .25 
 /* Less motion: everything is there together, with a short fade, and nothing travels */
 @media (prefers-reduced-motion: reduce) {
   .hero::before, h1 i, h1 .stop, .grp[data-is=live]::after { animation: none; }
-  h1, .hero .acts, .about .say > * { animation: fade .2s ease backwards; animation-delay: 0s !important; }
+  h1, .hero .acts, .say > * { animation: fade .2s ease backwards; animation-delay: 0s !important; }
   .btn:active, .ic path, .lit:hover .ic path { transform: none; }
   .ic path + path, .lit:hover .ic path + path { display: none; }
 }
-@media print { .veil { display: none; } .sec.low { transform: none; clip-path: none; visibility: visible; } .about .shut { clip-path: none; } }
+@media print { .veil { display: none; } .sec.low { transform: none; clip-path: none; } }
 
 @media (max-width: 1199px) {
   .hero::before { width: 720px; height: 408px; }
@@ -248,7 +218,6 @@ h1 .stop { animation: stop .8s linear(0, .01 5%, .04 10%, .09 15%, .16 20%, .25 
   .hero .wrap { padding-block: 72px 176px; }
   .hero .acts { margin-top: 36px; }
   h1, .about h1 { font-size: min(21.5vw, 120px); }
-  .about .hero .wrap { padding-block: 104px 80px; }
   .say :is(p, a) { font-size: 20px; }
   .sec { margin-top: 88px; }
   .grp { --pad: 16px; }

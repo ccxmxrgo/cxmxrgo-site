@@ -1,6 +1,6 @@
-// What moves on the home page, all from one idea: a light made of dots. The full stop after the title lands and switches it on, it follows
+// What moves on the site, all from one idea: a light made of dots. The full stop after the title lands and switches it on, it follows
 // the pointer, a press sends a ring through it, and it uncovers each part of the page the first time that part is reached.
-// About has its own idea, white on black turned over: see the function about.
+// On the About page a globe stands in that light (globe.js), and everything comes in at the same moment.
 // Without this file, or where less motion is wanted, the light is a still picture and everything is simply there (style.css).
 (() => {
   const root = document.documentElement
@@ -25,18 +25,13 @@
     get still() { return Math.abs(this.to - this.at) < .002 && Math.abs(this.v) < .01 }
   }
 
-  /** Once, when a part comes into sight. */
-  const reach = (el, margin, then) => { const eye = new IntersectionObserver(([e]) => { if (e.isIntersecting) { eye.disconnect(); then() } }, { rootMargin: `0px 0px -${margin}% 0px` }); eye.observe(el) }
-
-  if (document.querySelector('.about')) return about()
-
   /** The light of one box. It only draws while it is on the screen and something in it changes. */
   class Light {
-    constructor(host, { dot = () => 2, rx = 190, ry = 84, top = 4.6, awake = false } = {}) {
+    constructor(host, { dot = () => 2, rx = 190, ry = 84, top = 4.6, awake = false, canvas = document.createElement('canvas') } = {}) {
       Object.assign(this, { host, dot, rx, ry, top, awake, rings: [], seen: false, last: 0, drawn: 0, asked: 0 })
       this.on = new Spring(0); this.x = new Spring(0, 140, 17); this.y = new Spring(0, 140, 17); this.near = new Spring(0, 120, 22)
-      this.canvas = Object.assign(document.createElement('canvas'), { className: 'dots', ariaHidden: 'true' })
-      this.pen = this.canvas.getContext('2d')
+      this.springs = [this.on, this.x, this.y, this.near]
+      this.canvas = Object.assign(canvas, { className: 'dots', ariaHidden: 'true' })
       host.prepend(this.canvas); this.fit() // it has its size from the start, or the browser counts it as something that jumps
       new ResizeObserver(() => { this.fit(); this.draw(performance.now()); this.wake() }).observe(host)
       new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; this.wake() }).observe(host)
@@ -46,7 +41,11 @@
       if (!w || !h || (w === this.w && h === this.h && px === this.px)) return
       Object.assign(this, { px, w, h }); this.canvas.width = w; this.canvas.height = h
       this.canvas.style.width = w * px + 'px'; this.canvas.style.height = h * px + 'px'
-      this.image = this.pen.createImageData(w, h); this.dots = new Uint32Array(this.image.data.buffer)
+      this.paper(w, h)
+    }
+    /** What it draws on, again for every new size */
+    paper(w, h) {
+      this.pen ??= this.canvas.getContext('2d'); this.image = this.pen.createImageData(w, h); this.dots = new Uint32Array(this.image.data.buffer)
       this.sx = new Float32Array(w)
       this.far = new Float32Array(w * h) // how far each dot is from the corner; 1 is where the light ends
       for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) this.far[i] = Math.hypot((w - .5 - x) / this.rx, (h - .5 - y) / this.ry)
@@ -68,7 +67,7 @@
       const dt = clamp((t - this.last) / 1000, 0, .05), busy = this.busy
       // On its own it only breathes, and half the frames are plenty for that
       if (busy || t - this.drawn > 32) {
-        for (let n = 0; n < 4; n++) for (const s of [this.on, this.x, this.y, this.near]) s.step(dt / 4)
+        for (let n = 0; n < 4; n++) for (const s of this.springs) s.step(dt / 4)
         for (const r of this.rings) r.age += dt
         this.rings = this.rings.filter(r => r.age < r.life)
         this.last = t; this.draw(t)
@@ -128,24 +127,32 @@
     }
   }
 
+  /** Once, when a part comes into sight. */
+  const reach = (el, margin, then) => { const eye = new IntersectionObserver(([e]) => { if (e.isIntersecting) { eye.disconnect(); then() } }, { rootMargin: `0px 0px -${margin}% 0px` }); eye.observe(el) }
+
   // The top of the page: the full stop lands, and the light goes out from there
   const hero = document.querySelector('.hero'), stop = hero.querySelector('.stop')
-  const sky = new Light(hero, { dot: big, rx: 236, ry: 132, top: 4.5, awake: true })
+  const together = !!document.querySelector('.about'), light = { dot: big, rx: 236, ry: 132, top: 4.5, awake: true }
+  const sky = window.globe?.({ Light, Spring, BAYER, clamp })(hero)?.(light) ?? new Light(hero, light)
   const fall = stop.getAnimations()[0], time = fall?.effect.getTiming(), LANDS = .5
   const lands = fall ? Math.max(0, time.delay + time.duration * LANDS - fall.currentTime) : 0
+  const shine = () => { sky.on.pull = 26; sky.on.drag = 9.5; sky.on.to = 1; sky.wake() }
   setTimeout(() => {
     const r = stop.getBoundingClientRect(); sky.fit()
     sky.ring(r.left + r.width / 2, r.bottom - r.height * .2, { reach: Math.hypot(sky.w, sky.h), wide: 20, life: 1.2, strong: 3.4 })
-    sky.on.pull = 26; sky.on.drag = 9.5; sky.on.to = 1; sky.wake()
+    if (!together) shine()
   }, lands)
+  if (together) shine()
   hero.addEventListener('pointermove', e => mouse(e) && sky.follow(e))
   hero.addEventListener('pointerleave', () => sky.leave())
   hero.addEventListener('pointerdown', e => sky.ring(e.clientX, e.clientY))
 
   // The titles of the parts rise, and their boxes are uncovered just behind them. What is already in sight waits for the top.
+  // On the About page nothing waits: all of it starts with the top, also what is further down.
   const ready = performance.now() + lands + 120
   const later = (ms, then) => setTimeout(then, Math.max(ms, ready + ms - performance.now()))
-  for (const title of document.querySelectorAll('.sec')) { title.classList.add('low'); reach(title, 10, () => later(0, () => title.classList.remove('low'))) }
+  const come = (el, margin, ms, then) => together ? requestAnimationFrame(then) : reach(el, margin, () => later(ms, then))
+  for (const title of document.querySelectorAll('.sec')) { title.classList.add('low'); title.offsetWidth; come(title, 10, 0, () => title.classList.remove('low')) }
   for (const box of document.querySelectorAll('.list, .cells, .end')) {
     let light
     if (box.matches('.end')) {
@@ -155,7 +162,7 @@
       box.addEventListener('pointerdown', e => light.ring(e.clientX, e.clientY))
     }
     const go = uncover(box, () => { if (light) { light.on.pull = 40; light.on.drag = 12; light.on.to = 1; light.wake() } })
-    reach(box, 18, () => later(120, go))
+    come(box, 18, 120, go)
   }
 
   // What can be opened: the light comes out of its corner and stays near the pointer. By keyboard it is there at once.
@@ -175,75 +182,4 @@
     if (!e.detail) return
     e.preventDefault(); history.pushState(null, '', '#work'); document.getElementById('work').scrollIntoView({ behavior: 'smooth' })
   })
-
-  /** About: whatever is white turns what it covers black. Each title starts on a white disc that shrinks into its full stop (style.css).
-   *  At the top that full stop is alive: it leaves its place, grows and goes with the pointer, and comes back to end the word. */
-  function about() {
-    const hero = document.querySelector('.hero'), stop = hero.querySelector('.stop'), SIZE = 160
-    const lens = Object.assign(document.createElement('div'), { className: 'lens', ariaHidden: 'true' }); hero.append(lens)
-    const x = new Spring(0, 130, 15), y = new Spring(0, 130, 15), r = new Spring(0, 210, 19), all = [x, y, r]
-    let out = false, going = false, begun = false, asked = 0, last = 0, back = 0
-    /** Where the full stop stands and how big it is. The numbers are the font's own, for a letter one em high. */
-    const home = () => { const h = hero.getBoundingClientRect(), s = stop.getBoundingClientRect(), em = parseFloat(getComputedStyle(stop).fontSize); return [s.left - h.left + .1484 * em, s.top - h.top + .761 * em, .1015 * em] }
-    const to = (...at) => { at.forEach((v, i) => { all[i].to = v }); if (!asked) { last = performance.now(); asked = requestAnimationFrame(frame) } }
-    const go = (e, size) => {
-      if (!begun) return
-      if (!out) { home().forEach((v, i) => all[i].set(v)); out = true; stop.classList.add('away'); lens.style.visibility = 'visible' }
-      const h = hero.getBoundingClientRect(); clearTimeout(back); to(e.clientX - h.left, e.clientY - h.top, size)
-    }
-    const leave = () => { if (out) { to(...home()); going = true } }
-    function frame(t) {
-      asked = 0
-      const dt = clamp((t - last) / 1000, 0, .05); last = t
-      for (let n = 0; n < 4; n++) for (const s of all) s.step(dt / 4)
-      const still = all.every(s => Math.abs(s.to - s.at) < .3 && Math.abs(s.v) < 6)
-      if (still && going) { out = going = false; stop.classList.remove('away'); lens.style.visibility = ''; return }
-      // It stretches the way it flies
-      const long = Math.min(.22, Math.hypot(x.v, y.v) / 9000), k = Math.max(3, r.at) / SIZE
-      lens.style.transform = `translate(${x.at - SIZE}px, ${y.at - SIZE}px) rotate(${Math.atan2(y.v, x.v)}rad) scale(${k * (1 + long)}, ${k * (1 - long)})`
-      if (!still) asked = requestAnimationFrame(frame)
-    }
-    const size = () => innerWidth < 760 ? 44 : 72
-    hero.addEventListener('pointermove', e => { if (mouse(e)) { going = false; go(e, size()) } })
-    hero.addEventListener('pointerleave', e => mouse(e) && leave()) // a finger leaves as soon as it is lifted: the full stop goes back a moment later
-    hero.addEventListener('pointerdown', e => { going = false; go(e, size()); r.v = Math.min(r.v + 1500, 1500); if (!mouse(e)) back = setTimeout(leave, 700) })
-    hero.addEventListener('focusin', () => { for (const a of hero.getAnimations({ subtree: true })) a.finish() }) // whoever comes by keyboard waits for nothing
-    const first = stop.getAnimations({ subtree: true })[0], left = first ? Math.max(0, first.effect.getComputedTiming().endTime - first.currentTime) : 0
-    setTimeout(() => { begun = true }, left)
-
-    /** The years are wound back from this one, as they went. */
-    const wind = el => {
-      const text = el.textContent, now = new Date().getFullYear(), wheels = []
-      if (!/\d{4}/.test(text)) return
-      el.ariaHidden = 'true'; el.textContent = ''
-      for (const part of text.split(/(\d{4})/)) {
-        if (!/^\d{4}$/.test(part)) { el.append(part); continue }
-        for (const place of [1000, 100, 10, 1]) {
-          const a = Math.floor(now / place), n = Math.max(0, a - Math.floor(+part / place)), wheel = document.createElement('span'), strip = document.createElement('span')
-          wheel.className = 'wheel'; strip.innerText = Array.from({ length: n + 1 }, (_, k) => (a - k) % 10).join('\n'); wheel.append(strip); el.append(wheel)
-          if (n) wheels.push(strip.animate({ transform: ['none', `translateY(${-100 * n / (n + 1)}%)`] }, { duration: 1100, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'both' }))
-        }
-      }
-      Promise.allSettled(wheels.map(w => w.finished)).then(() => { el.textContent = text; el.ariaHidden = null })
-    }
-
-    const ready = performance.now() + left * .7, later = (ms, then) => setTimeout(then, Math.max(ms, ready + ms - performance.now()))
-    for (const title of document.querySelectorAll('.sec')) { title.classList.add('low'); reach(title, 12, () => later(0, () => title.classList.replace('low', 'in'))) }
-    for (const box of document.querySelectorAll('.list, .cells')) {
-      box.classList.add('shut')
-      reach(box.closest('section'), 24, () => later(420, () => { box.classList.remove('shut'); box.querySelectorAll('.when').forEach(wind) }))
-
-      // One white block, that goes to whatever the pointer is on
-      const block = Object.assign(document.createElement(box.matches('ul') ? 'li' : 'div'), { className: 'block', ariaHidden: 'true' }); box.append(block)
-      let on = null
-      box.addEventListener('pointerover', e => {
-        const it = mouse(e) && e.target.closest('.job, .cell')
-        if (!it || it === on) return
-        block.style.transitionProperty = on ? '' : 'opacity' // it comes up where the pointer is, not on its way there
-        block.style.transform = `translate(${it.offsetLeft}px, ${it.offsetTop}px) scale(${it.offsetWidth / box.clientWidth}, ${it.offsetHeight / box.clientHeight})`
-        block.style.opacity = 1; on = it
-      })
-      box.addEventListener('pointerleave', () => { block.style.opacity = 0; on = null })
-    }
-  }
 })()
