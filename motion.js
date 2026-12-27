@@ -11,7 +11,7 @@
   for (let n = 1; n < 8; n *= 2) order = Array.from({ length: n * 2 }, (_, y) => Array.from({ length: n * 2 }, (_, x) => 4 * order[y % n][x % n] + [[0, 2], [3, 1]][+(y >= n)][+(x >= n)]))
   const BAYER = Float32Array.from(order.flat(), v => (v + .5) / 64)
   const grey = v => (255 << 24 | v << 16 | v << 8 | v) >>> 0
-  const GROUND = grey(0x0a), GREYS = Uint32Array.of(0, grey(0x26), grey(0x4a), grey(0x78), grey(0xa8))
+  const GROUND = grey(0x0a), FULL = grey(0xf5), GREYS = Uint32Array.of(0, grey(0x26), grey(0x4a), grey(0x78), grey(0xa8))
 
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), out = t => 1 - (1 - t) ** 3
   const mouse = e => e.pointerType !== 'touch'
@@ -177,9 +177,39 @@
     link.addEventListener('blur', () => { if (!link.matches(':hover')) { light.on.set(0); light.draw(performance.now()) } })
   }
 
-  // "projects" glides down the page for a pointer. From the keyboard it is a plain jump.
-  document.querySelector('.nav a[href="#work"]')?.addEventListener('click', e => {
-    if (!e.detail) return
-    e.preventDefault(); history.pushState(null, '', '#work'); document.getElementById('work').scrollIntoView({ behavior: 'smooth' })
-  })
+  /** The About button. A light runs round its edge, turns to a pointer that comes near, and fills the button from where it is entered. */
+  class Glow extends Light {
+    constructor(host) {
+      super(host, { awake: true }); host.classList.add('on')
+      this.fill = new Spring(0, 210, 29); this.springs.push(this.fill); this.from = [0, 0]
+      addEventListener('pointermove', e => mouse(e) && this.look(e), { passive: true })
+      document.documentElement.addEventListener('pointerleave', () => this.leave())
+      host.addEventListener('pointerenter', e => mouse(e) && this.flood(e, 1))
+      host.addEventListener('pointerdown', e => { this.flood(e, 1); this.ring(e.clientX, e.clientY, { reach: this.w, wide: 5, life: .55 }) })
+      for (const n of ['pointerleave', 'pointercancel']) host.addEventListener(n, e => this.flood(e, 0))
+      addEventListener('pageshow', e => { if (e.persisted) { this.fill.set(0); this.leave() } }) // back from the other page, it starts afresh
+    }
+    get busy() { return super.busy || !this.fill?.still }
+    look(e) {
+      const r = this.host.getBoundingClientRect(), x = clamp(e.clientX, r.left, r.right), y = clamp(e.clientY, r.top, r.bottom), close = 1 - Math.hypot(e.clientX - x, e.clientY - y) / 170
+      if (close <= 0) { if (this.near.to) this.leave(); return }
+      [this.x.to, this.y.to] = this.place(x, y); this.near.to = close; this.wake()
+    }
+    flood(e, to) { if (this.fill.to !== to) { this.from = this.place(e.clientX, e.clientY); this.fill.to = to } this.wake() }
+    draw(t) {
+      if (!this.w || !this.fill) return
+      const { w, h, dots, from: [fx, fy] } = this, near = this.near.at, all = Math.hypot(Math.max(fx, w - fx), Math.max(fy, h - fy)), front = this.fill.at * (all + 9), R = 15 + 7 * near
+      if (!this.near.to) { const s = t * .027 % (2 * (w + h)); [this.x.to, this.y.to] = s < w ? [s, 0] : s < w + h ? [w, s - w] : s < 2 * w + h ? [2 * w + h - s, h] : [0, 2 * (w + h) - s] }
+      if (!this.drawn) { this.x.set(this.x.to); this.y.set(this.y.to) }
+      for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
+        const b = BAYER[(y - h & 7) * 8 + (x - w & 7)], k = Math.max(0, 1 - Math.hypot(x + .5 - this.x.at, y + .5 - this.y.at) / R)
+        let full = this.fill.at > .004 && (front - Math.hypot(x + .5 - fx, y + .5 - fy)) / 9 > b
+        for (const r of this.rings) if (Math.abs(Math.hypot(x - r.x, y - r.y) - r.reach * out(r.age / r.life)) < r.wide * (1 - r.age / r.life) * (1 - b)) full = false
+        const calm = clamp((Math.hypot(Math.max(0, Math.abs(x + .5 - w / 2) - 11), Math.max(0, Math.abs(y + .5 - h / 2) - 3)) - 1) / 5, .12, 1) // the word stays easy to read
+        dots[i] = full ? FULL : GREYS[Math.min(4, (5.4 + near) * k * Math.sqrt(k) * calm + b | 0)]
+      }
+      this.pen.putImageData(this.image, 0, 0); this.drawn = t
+    }
+  }
+  for (const link of document.querySelectorAll('.glow')) new Glow(link)
 })()
