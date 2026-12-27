@@ -169,6 +169,14 @@ h1 .stop { animation: stop .8s linear(0, .01 5%, .04 10%, .09 15%, .16 20%, .25 
 .sec { transition: transform .7s var(--out), clip-path .7s var(--out); clip-path: inset(-10% -5% -25% -5%); }
 .sec.low { transform: translateY(125%); clip-path: inset(-10% -5% 100% -5%); }
 
+/* About: nothing in it travels. A beam goes down the page, and the words are there where it has been. The curve is the square
+   that motion.js counts with, so the two stay together. */
+.about h1 i, .about h1 .stop, .about .say > * { animation: none; }
+.about .hero .wrap { animation: read 1.5s cubic-bezier(.3333, .6667, .6667, 1) backwards; }
+@keyframes read { from { clip-path: inset(0 -100vw 100% -100vw); } to { clip-path: inset(0 -100vw 0 -100vw); } }
+.about .sec { transition: clip-path .6s cubic-bezier(.77, 0, .175, 1); }
+.about .sec.low { transform: none; }
+
 /* Live means now: a square goes out from the green one, once every few seconds */
 .grp[data-is=live]::after { content: ""; position: absolute; left: var(--pad); top: calc(50% - 4.5px); width: 9px; height: 9px; border: 1px solid var(--green); opacity: 0; animation: live 3.6s var(--out) 2s infinite; }
 @keyframes live { from { opacity: .9; } 40%, to { opacity: 0; transform: scale(3); } }
@@ -185,7 +193,8 @@ h1 .stop { animation: stop .8s linear(0, .01 5%, .04 10%, .09 15%, .16 20%, .25 
 /* Less motion: everything is there together, with a short fade, and nothing travels */
 @media (prefers-reduced-motion: reduce) {
   .hero::before, h1 i, h1 .stop, .grp[data-is=live]::after { animation: none; }
-  h1, .hero .acts, .say > * { animation: fade .2s ease backwards; animation-delay: 0s !important; }
+  .about .hero .wrap { animation: none; }
+  h1, .hero .acts, .about .say > * { animation: fade .2s ease backwards; animation-delay: 0s !important; }
   .btn:active, .ic path, .lit:hover .ic path { transform: none; }
   .ic path + path, .lit:hover .ic path + path { display: none; }
 }

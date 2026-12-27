@@ -1,5 +1,6 @@
 // What moves on the site, all from one idea: a light made of dots. The full stop after the title lands and switches it on, it follows
 // the pointer, a press sends a ring through it, and it uncovers each part of the page the first time that part is reached.
+// The About page has its own: a straight beam goes down it, the way a page is read, and comes to rest as a low sea of light.
 // Without this file, or where less motion is wanted, the light is a still picture and everything is simply there (style.css).
 (() => {
   const root = document.documentElement
@@ -92,8 +93,41 @@
     }
   }
 
-  /** A box is under a black cover until it is reached. Then the light runs over it, from its top left to the corner where the light lives. */
-  function uncover(box, then) {
+  /** The light of the About page. A beam comes down with the words behind it, and lies down along the bottom as water does:
+   *  it rises under the pointer, and a press sends a wave to both sides. */
+  class Sea extends Light {
+    /** The words are uncovered by style.css, so they never wait for this file; the beam reads its place from them. */
+    scan(words) { this.fall = words.getAnimations()[0]; this.wake() }
+    get beam() { const f = this.fall, t = f && f.playState !== 'finished' ? f.currentTime / f.effect.getTiming().duration : 1; return t < 1 ? 1 - (1 - t) ** 2 : 1 }
+    get busy() { return super.busy || this.beam < 1 || this.on.to < 1 }
+    draw(t) {
+      if (!this.w) return
+      const { w, h, dots, px, sx } = this, s = t / 1000, at = this.beam, near = Math.max(0, this.near.at)
+      if (at > .72 && !this.on.to) { this.on.pull = 30; this.on.drag = 7; this.on.to = 1 } // it rises to meet the beam, a little too far, and settles
+      const deep = clamp(h * px * .2, 96, 132) / px * Math.max(0, this.on.at), lift = 56 / px, R = 170 / px
+      for (let x = 0; x < w; x++) {
+        const c = x * px
+        let top = deep * (1 + .2 * Math.sin(c * .0062 + s * .55) + .13 * Math.sin(c * .0151 - s * .8))
+        const d = Math.abs(x - this.x.at) / R
+        if (near > .01 && d < 1) top += near * lift * (1 - d * d) ** 2
+        for (const r of this.rings) { const a = r.age / r.life, k = 1 - Math.abs(Math.abs(x - r.x) - r.reach * out(a)) / r.wide; if (k > 0) top += lift * r.strong * (1 - a) * k * k * (3 - 2 * k) }
+        sx[x] = top
+      }
+      const line = at * (h + 14) - 7, bright = 3.9 * Math.min(1, (1 - at) * 9), wide = 52 / px
+      for (let y = 0, i = 0; y < h; y++) {
+        const up = h - .5 - y, row = (y - h & 7) * 8, k = 1 - Math.abs(y - line) / wide, b = k > 0 ? bright * k * k : 0
+        for (let x = 0; x < w; x++, i++) {
+          const u = 1 - up / sx[x], v = Math.max(b, u > 0 && sx[x] > .5 ? 4.1 * u * Math.sqrt(u) : 0)
+          dots[i] = v > 0 ? GREYS[Math.min(4, v + BAYER[row + (x - w & 7)] | 0)] : 0
+        }
+      }
+      this.pen.putImageData(this.image, 0, 0); this.drawn = t
+    }
+  }
+
+  /** A box is under a black cover until it is reached. Then the light runs over it: from its top left to the corner where the light
+   *  lives, or on the About page straight down, row after row. */
+  function uncover(box, down, then) {
     const veil = Object.assign(document.createElement('canvas'), { className: 'veil', ariaHidden: 'true' })
     let gone = false
     const end = () => { if (gone) return; gone = true; veil.remove(); box.removeEventListener('focusin', end); then?.() }
@@ -102,14 +136,14 @@
       if (gone) return
       const px = Math.max(3, big()), w = Math.ceil(veil.clientWidth / px), h = Math.ceil(veil.clientHeight / px), pen = veil.getContext('2d')
       veil.width = w; veil.height = h; veil.style.background = 'none'
-      const image = pen.createImageData(w, h), dots = new Uint32Array(image.data.buffer), WIDE = 52, all = w * .5 + h + WIDE
+      const image = pen.createImageData(w, h), dots = new Uint32Array(image.data.buffer), WIDE = down ? 34 : 52, side = down ? 0 : .5, all = w * side + h + WIDE
       const long = clamp(all * 3.2, 650, 1000); let from = 0, lit = false // a longer way takes a little longer
       const step = t => {
         if (gone) return
         from ||= t
         const p = Math.min(1, (t - from) / long), front = all * (1 - (1 - p) ** 2.2)
         for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
-          const e = (front - x * .5 - y) / WIDE, b = BAYER[(y - h & 7) * 8 + (x - w & 7)]
+          const e = (front - x * side - y) / WIDE, b = BAYER[(y - h & 7) * 8 + (x - w & 7)]
           if (e <= 0) dots[i] = GROUND
           else if (e >= 1 || (e - .34) / .66 > b) dots[i] = 0
           else dots[i] = GREYS[Math.min(4, 3.4 * Math.sin(Math.PI * Math.min(1, e * 1.25)) + b | 0)] || GROUND
@@ -125,21 +159,29 @@
   /** Once, when a part comes into sight. */
   const reach = (el, margin, then) => { const eye = new IntersectionObserver(([e]) => { if (e.isIntersecting) { eye.disconnect(); then() } }, { rootMargin: `0px 0px -${margin}% 0px` }); eye.observe(el) }
 
-  // The top of the page: the full stop lands, and the light goes out from there
-  const hero = document.querySelector('.hero'), stop = hero.querySelector('.stop')
-  const sky = new Light(hero, { dot: big, rx: 236, ry: 132, top: 4.5, awake: true })
-  const fall = stop.getAnimations()[0], time = fall?.effect.getTiming(), LANDS = .5
-  const lands = fall ? Math.max(0, time.delay + time.duration * LANDS - fall.currentTime) : 0
-  setTimeout(() => {
-    const r = stop.getBoundingClientRect(); sky.fit()
-    sky.ring(r.left + r.width / 2, r.bottom - r.height * .2, { reach: Math.hypot(sky.w, sky.h), wide: 20, life: 1.2, strong: 3.4 })
-    sky.on.pull = 26; sky.on.drag = 9.5; sky.on.to = 1; sky.wake()
-  }, lands)
+  // The top of the page. On the home page the full stop lands, and the light goes out from there. On About the beam comes down.
+  const hero = document.querySelector('.hero'), about = !!hero.closest('.about')
+  const sky = new (about ? Sea : Light)(hero, { dot: big, rx: 236, ry: 132, top: 4.5, awake: true })
+  let lands
+  if (about) {
+    const words = hero.querySelector('.wrap')
+    sky.scan(words)
+    words.addEventListener('focusin', () => sky.fall?.finish()) // whoever comes by keyboard waits for nothing
+    lands = sky.fall ? Math.max(0, sky.fall.effect.getTiming().duration * .6 - sky.fall.currentTime) : 0
+  } else {
+    const stop = hero.querySelector('.stop'), fall = stop.getAnimations()[0], time = fall?.effect.getTiming(), LANDS = .5
+    lands = fall ? Math.max(0, time.delay + time.duration * LANDS - fall.currentTime) : 0
+    setTimeout(() => {
+      const r = stop.getBoundingClientRect(); sky.fit()
+      sky.ring(r.left + r.width / 2, r.bottom - r.height * .2, { reach: Math.hypot(sky.w, sky.h), wide: 20, life: 1.2, strong: 3.4 })
+      sky.on.pull = 26; sky.on.drag = 9.5; sky.on.to = 1; sky.wake()
+    }, lands)
+  }
   hero.addEventListener('pointermove', e => mouse(e) && sky.follow(e))
   hero.addEventListener('pointerleave', () => sky.leave())
-  hero.addEventListener('pointerdown', e => sky.ring(e.clientX, e.clientY))
+  hero.addEventListener('pointerdown', e => sky.ring(e.clientX, e.clientY, about ? { reach: sky.w * .7, wide: 130 / sky.px, life: 1.6, strong: 1.3 } : {}))
 
-  // The titles of the parts rise, and their boxes are uncovered just behind them. What is already in sight waits for the top.
+  // The titles of the parts come in, and their boxes are uncovered just behind them. What is already in sight waits for the top.
   const ready = performance.now() + lands + 120
   const later = (ms, then) => setTimeout(then, Math.max(ms, ready + ms - performance.now()))
   for (const title of document.querySelectorAll('.sec')) { title.classList.add('low'); reach(title, 10, () => later(0, () => title.classList.remove('low'))) }
@@ -151,8 +193,8 @@
       box.addEventListener('pointerleave', () => light.leave())
       box.addEventListener('pointerdown', e => light.ring(e.clientX, e.clientY))
     }
-    const go = uncover(box, () => { if (light) { light.on.pull = 40; light.on.drag = 12; light.on.to = 1; light.wake() } })
-    reach(box, 18, () => later(120, go))
+    const go = uncover(box, about, () => { if (light) { light.on.pull = 40; light.on.drag = 12; light.on.to = 1; light.wake() } })
+    reach(box, 18, () => later(about ? 240 : 120, go))
   }
 
   // What can be opened: the light comes out of its corner and stays near the pointer. By keyboard it is there at once.
